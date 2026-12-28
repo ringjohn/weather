@@ -2,3 +2,7 @@
 __pycache__/
 *.pyc
 .env
+forecast.png
+gas_regression.png
+degree_days/normals.csv
+.claude/
