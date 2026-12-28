@@ -2,17 +2,22 @@
 """CLI for EIA gas storage analysis and degree day regression."""
 
 import io
+import os
 import sys
 
 if sys.platform == 'win32' and hasattr(sys.stdout, 'buffer'):
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    pass
+# EIA key from the DPAPI store (src\apikeys.py); EIA_API_KEY env var wins.
+# Plaintext .env is no longer used (migrated Dec 23, 2026 secrets sweep).
+if not os.environ.get('EIA_API_KEY'):
+    try:
+        sys.path.insert(0, r"C:\Users\aaron\src")
+        from apikeys import load_apikey
+        os.environ['EIA_API_KEY'] = load_apikey('EIA_apikey')
+    except SystemExit:
+        pass  # EIAStorageClient raises a clear error if the key is missing
 
 import argparse
 from datetime import date, timedelta
